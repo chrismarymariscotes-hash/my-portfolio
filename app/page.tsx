@@ -1,324 +1,419 @@
-"use client";
+'use client'
 
-import { useEffect, useState, useRef, useCallback } from "react";
-import { projects, resume, certificates, skills, roles, navLinks, services, contactInfo } from "./data";
-import "./globals.css";
+import { useState, useEffect } from 'react'
+
+const navItems = [
+  'about',
+  'services',
+  'background',
+  'projects',
+  'resume',
+  'certificates',
+  'contact',
+]
+
+const roles = [
+  'Web Developer',
+  'Web Designer',
+  'UI/UX Designer',
+  'IT Support',
+  'Graphic Designer',
+]
+
+const services = [
+  {
+    title: 'Web Development',
+    description: 'Building responsive and functional websites using modern technologies.',
+  },
+  {
+    title: 'Web Design',
+    description: 'Crafting beautiful and intuitive web interfaces and experiences.',
+  },
+  {
+    title: 'UI/UX Design',
+    description: 'Designing user-centered interfaces and improving user experiences.',
+  },
+  {
+    title: 'IT Support',
+    description: 'Providing technical support and troubleshooting for IT systems.',
+  },
+  {
+    title: 'Graphic Design',
+    description: 'Creating visual content and graphics for branding and media.',
+  },
+]
+
+const education = [
+  {
+    degree: 'BSIT',
+    school: 'Holy Cross of Davao College',
+    year: '2025–2029',
+  },
+  {
+    degree: 'Senior High STEM',
+    school: 'Philippine Academy of Sakya Davao Inc.',
+    year: '2025',
+  },
+  {
+    degree: 'Junior High',
+    school: 'Emilio Ramos National High School',
+    year: '2023',
+  },
+  {
+    degree: 'Elementary',
+    school: 'V.L. Angliongto Sr. Elementary School',
+    year: '2019',
+  },
+]
+
+const experience = [
+  {
+    role: 'OJT at DENR',
+    description: 'Data entry, administrative IT support',
+    year: '2025',
+  },
+]
+
+const projects = [
+  {
+    id: 1,
+    title: 'Time Tracker',
+    category: 'Web Application',
+    image: '/project1_time_tracker.jpg',
+    description: 'A time tracking application to monitor work hours and productivity.',
+  },
+  {
+    id: 2,
+    title: 'Study Ta Bai',
+    category: 'Web Application',
+    image: '/project2_study_ta_bai.png',
+    description: 'A study companion web app for students.',
+  },
+  {
+    id: 3,
+    title: 'Pop It',
+    category: 'Web Application',
+    image: '/project3_pop_it.jpg',
+    description: 'An interactive web-based pop-it game.',
+  },
+  {
+    id: 4,
+    title: 'E-Commerce',
+    category: 'Web Application',
+    image: '/project4_ecommerce.jpg',
+    description: 'An e-commerce website with product listings and cart functionality.',
+  },
+]
+
+const certificates = [
+  {
+    title: 'JavaScript Essentials 1',
+    issuer: 'Cisco Networking Academy / JS Institute',
+    year: '2025',
+  },
+  {
+    title: 'Cisco Networking Academy Certificate',
+    issuer: 'Cisco Networking Academy',
+    year: '2025',
+  },
+]
+
+const contactInfo = {
+  phone: '09854213006',
+  email: 'chrismarymariscotes12@gmail.com',
+  location: 'Davao City, Philippines',
+}
 
 export default function Home() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [activeNav, setActiveNav] = useState("");
-  const [modalProject, setModalProject] = useState<typeof projects[0] | null>(null);
-  const [filter, setFilter] = useState("All");
-  const [toast, setToast] = useState("");
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-  const toastTimer = useRef<NodeJS.Timeout | null>(null);
-  const typeTimer = useRef<NodeJS.Timeout | null>(null);
+  const [darkMode, setDarkMode] = useState(false)
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [selectedProject, setSelectedProject] = useState<(typeof projects)[0] | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+    const interval = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % roles.length)
+    }, 2000)
+    return () => clearInterval(interval)
+  }, [])
 
   useEffect(() => {
-    const currentRole = roles[roleIndex];
-    const delay = deleting ? 50 : 150;
-    typeTimer.current = setTimeout(() => {
-      if (!deleting) {
-        if (charIndex < currentRole.length) setCharIndex(charIndex + 1);
-        else setTimeout(() => setDeleting(true), 1500);
-      } else {
-        if (charIndex > 0) setCharIndex(charIndex - 1);
-        else { setDeleting(false); setRoleIndex((roleIndex + 1) % roles.length); }
-      }
-    }, delay);
-    return () => { if (typeTimer.current) clearTimeout(typeTimer.current); };
-  }, [charIndex, deleting, roleIndex]);
+    if (darkMode) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+  }, [darkMode])
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = navLinks.map((id) => document.getElementById(id));
-      const scrollPos = window.scrollY + 100;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPos) {
-          setActiveNav(navLinks[i]);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const onScroll = () => setScrolled(window.scrollY > 50)
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("visible"); }),
-      { threshold: 0.1 }
-    );
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 2300);
-  }, []);
+  const showToast = (msg: string) => {
+    setToast(msg)
+    setTimeout(() => setToast(null), 3000)
+  }
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(contactInfo.email).then(() => showToast("Email copied!"));
-  };
-
-  const copyPhone = () => {
-    navigator.clipboard.writeText(contactInfo.phone).then(() => showToast("Phone copied!"));
-  };
-
-  const projectTags = ["All", ...Array.from(new Set(projects.flatMap((p) => p.g)))];
-  const filteredProjects = filter === "All" ? projects : projects.filter((p) => p.g.includes(filter));
-
-  const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    showToast("Message sent!");
-    (e.target as HTMLFormElement).reset();
-  };
+  const copyText = (text: string, label: string) => {
+    navigator.clipboard.writeText(text)
+    showToast(`${label} copied to clipboard!`)
+  }
 
   return (
-    <>
-      <div className="mesh-bg" />
-      <div className="orb orb-1" />
-      <div className="orb orb-2" />
-      <div className="orb orb-3" />
+    <main className="main-wrapper">
+      {toast && <div className="toast">{toast}</div>}
 
-      <header className="nav">
-        <a className="brand" href="#top">CM.</a>
-        <nav className="links">
-          {navLinks.map((link) => (
-            <a key={link} href={`#${link}`} className={activeNav === link ? "on" : ""} onClick={() => setActiveNav(link)}>
-              {link[0].toUpperCase() + link.slice(1)}
-            </a>
-          ))}
-        </nav>
-        <button className="sm" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-          {theme === "light" ? "Dark" : "Light"}
-        </button>
+      <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+        <div className="container nav-container">
+          <a href="#hero" className="logo">
+            CMBM
+          </a>
+          <nav className={`site-nav ${menuOpen ? 'open' : ''}`}>
+            {navItems.map((item) => (
+              <a
+                key={item}
+                href={`#${item}`}
+                className="nav-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                {item.charAt(0).toUpperCase() + item.slice(1)}
+              </a>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <button
+              className="theme-toggle"
+              onClick={() => setDarkMode(!darkMode)}
+              aria-label="Toggle dark mode"
+            >
+              {darkMode ? '☀' : '☾'}
+            </button>
+            <button
+              className="menu-toggle"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? '✕' : '☰'}
+            </button>
+          </div>
+        </div>
       </header>
 
-      <main id="top">
-        {/* Hero */}
-        <section className="hero">
-          <div className="hero-photo-wrap">
-            <img className="hero-photo" src="/images/hero-photo.png" alt="Hero" />
-          </div>
-          <div className="status-badge" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
-            <span className="dot" />
-            <span>Available for opportunities</span>
-          </div>
-          <h1>
-            Chris Mary<br />
-            <span className="gradient-text">B. Mariscotes</span>
-          </h1>
-          <div className="role-container">
-            <span className="role">
-              {roles[roleIndex].substring(0, charIndex)}
-              <span className="cursor" />
-            </span>
-          </div>
-          <p className="tag">
-            BSIT student with skills in web development, web design, IT support, and graphic design.
-            Passionate about building clear, responsive, and user-friendly digital experiences.
-          </p>
-          <div className="cta">
-            <a href="#projects" className="btn p">View Projects</a>
-            <a href="#contact" className="btn">Contact Me</a>
-            <a href="#resume" className="btn">View Resume</a>
-          </div>
-          <div className="scroll-indicator" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}>Scroll</div>
-        </section>
-
-        {/* About */}
-        <section id="about" className="reveal">
-          <h2>About Me</h2>
-          <div className="ab">
-            <div className="avatar-wrap">
-              <div className="avatar">
-                <img src="/images/about-avatar.jpg" alt="Chris Mary" width={280} height={280} />
-              </div>
-              <div className="avatar-ring" />
+      <section id="hero" className="hero">
+        <div className="hero-photo-wrap">
+          <img src="/hero-photo.jpg" alt="Chris Mary" className="hero-photo" />
+        </div>
+        <div className="container hero-container">
+          <div className="hero-content">
+            <h1 className="hero-title">
+              Chris Mary <span className="hero-name">B. Mariscotes</span>
+            </h1>
+            <p className="hero-role">{roles[roleIndex]}</p>
+            <div className="hero-buttons">
+              <a href="#resume" className="btn-primary">
+                View Resume
+              </a>
+              <a href="#contact" className="btn-secondary">
+                Contact Me
+              </a>
             </div>
-            <div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" className="about-section">
+        <div className="container">
+          <div className="about-grid">
+            <div className="about-avatar-wrap">
+              <img src="/about-avatar.jpg" alt="Avatar" className="about-avatar" />
+            </div>
+            <div className="about-text">
+              <h2>About Me</h2>
               <p>
-                I am Chris Mary B. Mariscotes, a BSIT student with an interest in web development, web design, and IT support.
-                Hardworking, adaptable, and creative, with problem-solving and communication skills.
+                I am Chris Mary B. Mariscotes, an IT student and aspiring web developer based in
+                Davao City, Philippines. I enjoy creating beautiful, functional websites and
+                applications. I am passionate about learning new technologies and improving my skills
+                in web development, design, and IT support.
               </p>
-              <p style={{ marginTop: 16 }}>
-                I enjoy building clear, responsive, and user-friendly digital experiences while continuing to develop
-                technical skills and contribute to collaborative teams. My experience includes data entry at DENR and
-                multiple school projects in UI/UX design and mobile development.
-              </p>
-              <ul className="chips">
-                {skills.map((s) => <li key={s}>{s}</li>)}
-              </ul>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Services */}
-        <section id="services" className="reveal">
+      <section id="services" className="services-section">
+        <div className="container">
           <h2>Services</h2>
-          <div className="cards">
-            {services.map((svc) => (
-              <div className="card" key={svc.title} onClick={() => showToast(`${svc.title} — Contact me for details!`)}>
-                <div style={{ fontSize: "2rem", marginBottom: 12 }}>{svc.icon}</div>
-                <h3>{svc.title}</h3>
-                <p>{svc.description}</p>
+          <div className="services-grid">
+            {services.map((service) => (
+              <div
+                key={service.title}
+                className="card service-card"
+                onClick={() => showToast(`Selected service: ${service.title}`)}
+              >
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Background */}
-        <section id="background" className="reveal">
+      <section id="background" className="background-section">
+        <div className="container">
           <h2>Background</h2>
-          <p style={{ color: "var(--mu)", marginBottom: 24, maxWidth: "60ch" }}>
-            My journey into tech started with a curiosity for how apps and websites are built.
-            That curiosity led me to pursue a degree in Information Technology, where I am building a foundation
-            in programming, design, and software development.
-          </p>
-          <div className="tl">
-            {resume.Education.map(([year, degree, school, desc], i) => (
-              <li key={i}>
-                <small>{year}</small>
-                <h3>{degree}</h3>
-                <b>{school}</b>
-                <p>{desc}</p>
-              </li>
-            ))}
-            {resume.Experience.map(([year, title, place, desc], i) => (
-              <li key={`exp-${i}`}>
-                <small>{year}</small>
-                <h3>{title}</h3>
-                <b>{place}</b>
-                <p>{desc}</p>
-              </li>
-            ))}
-          </div>
-        </section>
-
-        {/* Projects */}
-        <section id="projects" className="reveal">
-          <div className="row">
-            <h2>Projects</h2>
-          </div>
-          <div className="fl">
-            {projectTags.map((tag) => (
-              <button key={tag} className={`pill ${filter === tag ? "on" : ""}`} onClick={() => setFilter(tag)}>{tag}</button>
-            ))}
-          </div>
-          <div className="cards">
-            {filteredProjects.map((project) => (
-              <div className="card" key={project.t} onClick={() => setModalProject(project)}>
-                <div style={{ marginBottom: 16, borderRadius: 12, overflow: "hidden", background: "var(--bg)" }}>
-                  <img src={project.img} alt={project.t} style={{ width: "100%", height: 200, objectFit: "contain" }} />
-                </div>
-                <h3>{project.t}</h3>
-                <p>{project.s}</p>
-                <ul className="chips">{project.k.map((k) => <li key={k}>{k}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Resume */}
-        <section id="resume" className="reveal">
-          <div className="row">
-            <h2>Resume</h2>
-            <a href="/resume.pdf" download className="btn" style={{ margin: 0 }}>Download Resume</a>
-          </div>
-          <div className="tl">
-            {[...resume.Experience, ...resume.Education].map(([year, title, place, desc], i) => (
-              <li key={i}>
-                <small>{year}</small>
-                <h3>{title}</h3>
-                <b>{place}</b>
-                <p>{desc}</p>
-              </li>
-            ))}
-          </div>
-        </section>
-
-        {/* Certificates */}
-        <section id="certificates" className="reveal">
-          <h2>Certificates</h2>
-          <div className="cards">
-            {certificates.map(([title, issuer, year]) => (
-              <div className="card" key={title} onClick={() => showToast(`${title} — ${issuer}`)}>
-                <h3>{title}</h3>
-                <p><strong>{issuer}</strong></p>
-                <p style={{ color: "var(--ac)" }}>{year}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section id="contact" className="reveal">
-          <h2>Contact</h2>
-          <div className="cg">
-            <div className="contact-info">
-              <p>Let&apos;s work together!</p>
-              <p>
-                <strong>Email:</strong>{" "}
-                <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
-              </p>
-              <p>
-                <strong>Phone:</strong>{" "}
-                <a href={`tel:${contactInfo.phone}`}>{contactInfo.phone}</a>
-              </p>
-              <p>
-                <strong>Location:</strong> {contactInfo.location}
-              </p>
-              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
-                <button className="btn" onClick={copyEmail}>Copy Email</button>
-                <button className="btn" onClick={copyPhone}>Copy Phone</button>
-                <a href="#resume" className="btn">View Resume</a>
+          <div className="background-grid">
+            <div className="background-group">
+              <h3>Education</h3>
+              <div className="timeline">
+                {education.map((edu) => (
+                  <div key={edu.school} className="timeline-item">
+                    <div className="timeline-year">{edu.year}</div>
+                    <div className="timeline-content">
+                      <h4>{edu.degree}</h4>
+                      <p>{edu.school}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-            <form onSubmit={handleContactSubmit}>
-              <label>Name<input type="text" placeholder="Your name" required /></label>
-              <label>Email<input type="email" placeholder="your@email.com" required /></label>
-              <label>Message<textarea rows={4} placeholder="Your message..." required /></label>
-              <button type="submit" className="btn p">Send Message</button>
-            </form>
+            <div className="background-group">
+              <h3>Experience</h3>
+              <div className="timeline">
+                {experience.map((exp) => (
+                  <div key={exp.role} className="timeline-item">
+                    <div className="timeline-year">{exp.year}</div>
+                    <div className="timeline-content">
+                      <h4>{exp.role}</h4>
+                      <p>{exp.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
 
-      <footer>
-        <p>&copy; {new Date().getFullYear()} Chris Mary B. Mariscotes. All rights reserved.</p>
-        <p style={{ marginTop: 8, fontSize: "0.8rem" }}>
-          <a href={`mailto:${contactInfo.email}`} style={{ color: "var(--mu)", textDecoration: "none" }}>Email</a> |{" "}
-          <a href={`tel:${contactInfo.phone}`} style={{ color: "var(--mu)", textDecoration: "none" }}>Phone</a> |{" "}
-          <a href="/resume.pdf" download style={{ color: "var(--mu)", textDecoration: "none" }}>Resume</a>
-        </p>
+      <section id="projects" className="projects-section">
+        <div className="container">
+          <h2>Projects</h2>
+          <div className="projects-grid">
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                className="card project-card"
+                onClick={() => setSelectedProject(project)}
+              >
+                <div className="project-image-wrap">
+                  <img src={project.image} alt={project.title} className="project-image" />
+                </div>
+                <div className="project-info">
+                  <h3>{project.title}</h3>
+                  <p>{project.category}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="resume" className="resume-section">
+        <div className="container">
+          <h2>Resume</h2>
+          <p>
+            Download my resume to learn more about my experience, skills, and background.
+          </p>
+          <a href="/resume.pdf" download className="btn-primary resume-download-btn">
+            Download Resume
+          </a>
+        </div>
+      </section>
+
+      <section id="certificates" className="certificates-section">
+        <div className="container">
+          <h2>Certificates</h2>
+          <div className="certificates-grid">
+            {certificates.map((cert) => (
+              <div
+                key={cert.title}
+                className="card certificate-card"
+                onClick={() => showToast(`Certificate: ${cert.title}`)}
+              >
+                <h3>{cert.title}</h3>
+                <p>{cert.issuer}</p>
+                <span className="cert-year">{cert.year}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="contact-section">
+        <div className="container">
+          <h2>Contact</h2>
+          <div className="contact-grid">
+            <button
+              className="btn-secondary"
+              onClick={() => copyText(contactInfo.phone, 'Phone number')}
+            >
+              Copy Phone
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={() => copyText(contactInfo.email, 'Email')}
+            >
+              Copy Email
+            </button>
+            <a href="/resume.pdf" download className="btn-primary contact-download-btn">
+              Download Resume
+            </a>
+            <div className="contact-location">{contactInfo.location}</div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="container footer-container">
+          <p>© {new Date().getFullYear()} Chris Mary B. Mariscotes. All rights reserved.</p>
+          <div className="footer-links">
+            <a href={`mailto:${contactInfo.email}`}>Email</a>
+            <a href={`tel:${contactInfo.phone}`}>Phone</a>
+            <a href="/resume.pdf" download>
+              Resume
+            </a>
+          </div>
+        </div>
       </footer>
 
-      {/* Modal */}
-      {modalProject && (
-        <div className="ov active" onClick={() => setModalProject(null)}>
-          <div className="md" onClick={(e) => e.stopPropagation()}>
-            <button className="btn x" onClick={() => setModalProject(null)}>&#x2715;</button>
-            <h3>{modalProject.t}</h3>
-            <div style={{ marginBottom: 16, borderRadius: 12, overflow: "hidden", background: "var(--bg)" }}>
-              <img src={modalProject.img} alt={modalProject.t} style={{ width: "100%", height: 240, objectFit: "contain" }} />
-            </div>
-            <p>{modalProject.d}</p>
-            <ul className="chips" style={{ marginTop: 16 }}>{modalProject.k.map((k) => <li key={k}>{k}</li>)}</ul>
+      {selectedProject && (
+        <div className="modal-backdrop" onClick={() => setSelectedProject(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setSelectedProject(null)}>
+              ✕
+            </button>
+            <img
+              src={selectedProject.image}
+              alt={selectedProject.title}
+              className="modal-image"
+            />
+            <h3>{selectedProject.title}</h3>
+            <p className="modal-category">{selectedProject.category}</p>
+            <p>{selectedProject.description}</p>
           </div>
         </div>
       )}
-
-      <div className={`toast ${toast ? "s" : ""}`}>{toast}</div>
-    </>
-  );
+    </main>
+  )
 }
