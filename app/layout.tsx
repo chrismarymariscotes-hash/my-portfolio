@@ -16,10 +16,15 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Chris Mary B. Mariscotes — Portfolio",
-  description: "Portfolio of Chris Mary B. Mariscotes — Web Developer, Web Designer, UI/UX Designer, IT Support, and Graphic Designer.",
+  description:
+    "Portfolio of Chris Mary B. Mariscotes — Web Developer, Web Designer, UI/UX Designer, IT Support, and Graphic Designer.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${bricolage.variable} ${dmSans.variable}`}>
       <body>{children}</body>
