@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 const RESUME_URL = "/resume.pdf";
-const RESUME_FILENAME = "Chris-Mary-Mariscotes-Resume.pdf";
+const RESUME_FILENAME = "resume.pdf";
 
 const navItems = [
   "about",
